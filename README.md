@@ -5,6 +5,8 @@
 [![OpenCV](https://img.shields.io/badge/OpenCV-4.x-5c3ee8.svg?logo=opencv&logoColor=white)](https://opencv.org/)
 [![Flask](https://img.shields.io/badge/Flask-web-000000.svg?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 
+> **EN:** Crops the petri-dish glass wall away along a smooth fitted curve (constant gap, zero residue) and outputs clean cell-only images. Web UI + CLI.
+
 自动裁掉培养皿玻璃壁、只保留皿内细胞的图像预处理工具。用于克隆形成等实验的细胞计数前处理，要求边缘零残留、切口光滑。
 
 提供两种用法：
