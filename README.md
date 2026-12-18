@@ -1,5 +1,10 @@
 # 培养皿去壁裁切工具
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.8%2B-3776ab.svg?logo=python&logoColor=white)](https://www.python.org/)
+[![OpenCV](https://img.shields.io/badge/OpenCV-4.x-5c3ee8.svg?logo=opencv&logoColor=white)](https://opencv.org/)
+[![Flask](https://img.shields.io/badge/Flask-web-000000.svg?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+
 自动裁掉培养皿玻璃壁、只保留皿内细胞的图像预处理工具。用于克隆形成等实验的细胞计数前处理，要求边缘零残留、切口光滑。
 
 提供两种用法：
@@ -48,3 +53,12 @@ python output/dish_crop.py <图片路径> --clear 13
 
 - 仓库不包含打包成品（`dist/`）与批量运行记录（`runs/`、`work/`），均已在 `.gitignore` 中排除。
 - 培养皿玻璃壁半径存在起伏（非正圆），直接用圆拟合会多丢约 7% 面积，因此采用径向梯度 + 光滑曲线拟合。
+
+
+---
+
+## ⭐ 支持这个项目
+
+如果它帮你省下了时间，欢迎点个 **Star**，也欢迎提 Issue 或 PR —— 这能让更多需要它的人看到。
+
+- License: [MIT](./LICENSE)
