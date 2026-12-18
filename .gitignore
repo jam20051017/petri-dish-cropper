@@ -1,0 +1,43 @@
+# ===== 依赖与虚拟环境 =====
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+
+# ===== 打包与运行产物（体积大，本地生成） =====
+dist/
+runs/
+work/
+*.zip
+*.7z
+*.exe
+*.exe.*
+*.dll
+*.pyd
+
+# ===== 样本与中间输出（保留独立 CLI 脚本） =====
+output/*
+!output/dish_crop.py
+
+# ===== 日志与临时文件 =====
+*.log
+tmp/
+*.tmp
+
+# ===== 敏感信息 =====
+.env
+.env.*
+*.pem
+*.key
+*secret*
+*credential*
+
+# ===== 系统与编辑器 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.workbuddy/
+~$*

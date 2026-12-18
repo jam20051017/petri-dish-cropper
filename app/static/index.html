@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>培养皿去壁裁切 · Dish Crop Studio</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#ffffff; --ink:#171a1f; --ink-2:#5b6472; --ink-3:#8b95a5;
+    --line:#e4e7ec; --line-2:#eef1f5;
+    --accent:#1f6feb; --accent-soft:#eaf1ff;
+    --ok:#137a4b; --ok-soft:#e7f6ee; --warn:#a6620a; --warn-soft:#fdf3e3;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 8px 24px -12px rgba(16,24,40,.14);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 64px}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  h1{font-size:23px;letter-spacing:-.3px;margin:0 0 4px}
+  .sub{color:var(--ink-2);font-size:13.5px;margin:0}
+  .tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ok);
+       background:var(--ok-soft);border:1px solid #cfe9db;padding:5px 10px;border-radius:99px}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(19,122,75,.12)}
+
+  .grid{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start}
+  @media (max-width:900px){ .grid{grid-template-columns:1fr} }
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card-h{padding:14px 16px;border-bottom:1px solid var(--line-2);display:flex;align-items:center;justify-content:space-between}
+  .card-h h2{font-size:13px;margin:0;letter-spacing:.4px;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+  .card-b{padding:16px}
+
+  #drop{border:1.5px dashed #cfd6e0;border-radius:12px;padding:26px 16px;text-align:center;cursor:pointer;
+        transition:.18s ease;background:#fbfcfe}
+  #drop:hover,#drop.on{border-color:var(--accent);background:var(--accent-soft)}
+  #drop svg{opacity:.75}
+  #drop b{display:block;margin:10px 0 3px;font-size:14px;color:var(--ink)}
+  #drop span{font-size:12.5px;color:var(--ink-3)}
+
+  .row{display:flex;align-items:center;gap:10px;margin-top:16px}
+  .row label{font-size:13px;color:var(--ink-2);white-space:nowrap}
+  .row output{font-variant-numeric:tabular-nums;font-size:13px;color:var(--ink);font-weight:600;margin-left:auto}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .hint{font-size:12px;color:var(--ink-3);margin:6px 0 0}
+
+  button{font:inherit;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);
+         padding:9px 14px;cursor:pointer;transition:.15s;font-size:13.5px}
+  button:hover{border-color:#c9d1dc;background:#fafbfc}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button.primary:hover{background:#1a61d0}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .btns{display:grid;gap:8px;margin-top:16px}
+
+  .stage{position:relative;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line-2);
+         aspect-ratio:var(--ar, 1);display:flex;align-items:center;justify-content:center;--r:0.5}
+  .stage img.base{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+  #imgAfter{clip-path:inset(0 calc((1 - var(--r)) * 100%) 0 0)}
+  .handle{position:absolute;top:0;bottom:0;left:calc(var(--r) * 100%);width:2px;background:#fff;
+          box-shadow:0 0 0 1px rgba(0,0,0,.18);cursor:ew-resize;z-index:5}
+  .handle::after{content:"";position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;
+    border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  .badge{position:absolute;z-index:4;font-size:11.5px;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.92);
+         border:1px solid var(--line);color:var(--ink-2);top:12px}
+  .badge.l{left:12px} .badge.r{right:12px}
+  .empty{color:var(--ink-3);font-size:13.5px;text-align:center;padding:60px 20px}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  @media (max-width:700px){ .stats{grid-template-columns:repeat(2,1fr)} }
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+  .stat .k{font-size:11.5px;color:var(--ink-3);letter-spacing:.3px}
+  .stat .v{font-size:20px;font-weight:650;letter-spacing:-.5px;margin-top:3px;font-variant-numeric:tabular-nums}
+  .stat .n{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+  .stat.good .v{color:var(--ok)} .stat.warn .v{color:var(--warn)}
+
+  .dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+  @media (max-width:700px){ .dl{grid-template-columns:1fr} }
+  .dl a{display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;font-size:13px;
+        border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);background:#fff;transition:.15s}
+  .dl a:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+
+  .drop-list{margin-top:14px;font-size:13px;color:var(--ink-2);background:var(--warn-soft);
+             border:1px solid #f2e2c4;border-radius:12px;padding:12px 14px}
+  .drop-list b{color:var(--warn)}
+  .spin{width:15px;height:15px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;
+        animation:sp .7s linear infinite;display:inline-block;vertical-align:-2px;margin-right:7px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .err{background:#fdeceb;border:1px solid #f6cfcb;color:#a5281f;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-top:12px}
+  .foot{margin-top:26px;font-size:12.5px;color:var(--ink-3);line-height:1.7}
+  code{background:#eef1f5;padding:1.5px 5px;border-radius:5px;font-size:12px}
+  .zoombar{margin-top:16px}
+  .zoombar img{width:100%;border:1px solid var(--line);border-radius:12px;display:block}
+
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f2f4f7;border-radius:10px;padding:4px}
+  .seg button{border:none;background:transparent;border-radius:7px;padding:7px 6px;font-size:12.5px;color:var(--ink-2)}
+  .seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+  .note{font-size:13px;color:var(--ink-2);background:#eef4ff;border:1px solid #dbe6fb;
+        border-radius:12px;padding:11px 14px;margin-top:14px}
+  .note b{color:#1b4fa8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>培养皿去壁裁切</h1>
+      <p class="sub">找出皿壁内缘 → 拟合光滑闭合曲线（允许培养皿轻微形变，不强制正圆）→ 沿轮廓内缩恒定间隙，边缘光滑零残留。拖一张图进来试。</p>
+    </div>
+    <div class="tag"><span class="dot"></span> 光滑贴壁裁切 · 恒定间隙</div>
+  </header>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <div class="card-h"><h2>输入</h2></div>
+        <div class="card-b">
+          <div id="drop">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#8b95a5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 9 12 4 17 9"/><line x1="12" y1="4" x2="12" y2="16"/>
+            </svg>
+            <b>点击选择 / 拖入图片</b>
+            <span>JPG · PNG，单张 ≤ 40MB</span>
+          </div>
+          <input type="file" id="file" accept="image/*" hidden />
+
+          <div class="row"><label>与皿壁的间隙</label><output id="cv">6 px</output></div>
+          <input type="range" id="clear" min="2" max="24" step="1" value="6" />
+          <p class="hint">越小留住的细胞越多。2–4px 几乎贴着壁，6px 是推荐值；调大更保险，但每加 1px 直径就少 2px。</p>
+
+          <div class="row" style="margin-top:15px"><label>切口边上的细胞</label><output id="ev">保留</output></div>
+          <div class="seg" id="edge">
+            <button data-v="keep" class="on">保留（裁到圆内）</button>
+            <button data-v="drop">整块剔除</button>
+          </div>
+          <p class="hint">切口曲线一定会穿过边缘的细胞。<b>保留</b>时细胞不会消失，只是被裁掉外侧一点；<b>剔除</b>会把它们整块抹掉，计数会少。</p>
+
+          <div class="btns">
+            <button class="primary" id="sample">用示例图测试</button>
+            <button id="reset">清空</button>
+          </div>
+        </div>
+      </div>
+      <p class="foot">
+        判据：切口内侧 13px 带内灰度须与皿内基准一致（玻璃壁会让灰度掉到 ~172）。
+      </p>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-h">
+          <h2>结果对比</h2>
+          <span id="status" style="font-size:12.5px;color:var(--ink-3)">等待输入</span>
+        </div>
+        <div class="card-b">
+          <div class="stage" id="stage">
+            <div class="empty" id="empty">拖入图片后，这里会出现可拖动的对比视图<br />左边是原图，右边是去掉皿壁的结果</div>
+            <img id="imgBefore" class="base" alt="" style="display:none" />
+            <img id="imgAfter" class="base" alt="" style="display:none" />
+            <div class="handle" id="handle" style="display:none"></div>
+            <div class="badge l" id="badgeL" style="display:none">← 裁切后（无皿壁）</div>
+            <div class="badge r" id="badgeR" style="display:none">原图（含皿壁）→</div>
+          </div>
+
+          <div class="stats" id="stats" style="display:none">
+            <div class="stat"><div class="k">边界带灰度</div><div class="v" id="m1">—</div><div class="n">切口内侧 13px</div></div>
+            <div class="stat"><div class="k">皿内基准</div><div class="v" id="m2">—</div><div class="n">远离边缘的均值</div></div>
+            <div class="stat good"><div class="k">差值</div><div class="v" id="m3">—</div><div class="n">≈0 即无残留</div></div>
+            <div class="stat"><div class="k">等效直径</div><div class="v" id="m4">—</div><div class="n" id="m4b">px</div></div>
+          </div>
+
+          <div class="dl" id="dl" style="display:none">
+            <a id="aWhite" download>⬇ 白底 PNG</a>
+            <a id="aJpg" download>⬇ 白底 JPG</a>
+            <a id="aAlpha" download>⬇ 透明 PNG</a>
+          </div>
+
+          <div id="warnmsg" style="display:none"></div>
+          <div id="dropinfo" style="display:none"></div>
+          <div id="err" style="display:none"></div>
+
+          <div class="zoombar" id="zoombar" style="display:none">
+            <img id="imgZoom" alt="边缘前后对比" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let ratio = 0.5, dragging = false;
+let edgeMode = 'keep';
+let lastRun = null;      // 记住上一次的输入：{kind:'file', file} 或 {kind:'sample'}
+let seq = 0;             // 请求序号：滑动条连续触发时丢弃过期响应
+
+function setBusy(on, txt){
+  const b = $('sample');
+  b.disabled = on;
+  $('status').innerHTML = on ? '<span class="spin"></span>' + (txt||'处理中…') : '完成';
+}
+
+async function send(url, opts){
+  const my = ++seq;
+  $('err').style.display='none';
+  setBusy(true);
+  try{
+    const r = await fetch(url, opts);
+    const j = await r.json();
+    if(my !== seq) return;                     // 已有更新的请求，忽略这次结果
+    if(!j.ok){ showErr(j.error || '处理失败'); setBusy(false); $('status').textContent='失败'; return; }
+    render(j);
+    setBusy(false);
+    $('status').textContent = `完成 · ${j.elapsed}s`;
+  }catch(e){
+    if(my !== seq) return;
+    showErr('请求失败：' + e.message);
+    setBusy(false);
+    $('status').textContent='失败';
+  }
+}
+
+function showErr(msg){
+  const el = $('err');
+  el.className='err'; el.textContent='⚠ ' + msg; el.style.display='block';
+}
+
+function render(j){
+  $('empty').style.display='none';
+  $('imgBefore').src = j.urls.preview_before;
+  $('imgAfter').src  = j.urls.preview_after;
+  ['imgBefore','imgAfter','handle','badgeL','badgeR','stats','dl'].forEach(id=>$(id).style.display='');
+
+  const im = $('imgBefore');
+  const setAr = () => { if(im.naturalWidth) $('stage').style.setProperty('--ar', (im.naturalWidth/im.naturalHeight).toFixed(4)); };
+  if(im.complete) setAr(); else im.onload = setAr;
+
+  const m = j.metrics;
+  $('m1').textContent = m.border_gray.toFixed(1);
+  $('m2').textContent = m.interior_gray.toFixed(1);
+  $('m3').textContent = (m.delta>=0?'+':'') + m.delta.toFixed(1);
+  $('m4').textContent = '⌀ ' + (m.diameter != null ? m.diameter : m.size[0]);
+  $('m4b').textContent = `光滑曲线 · 中心 ${Math.round(j.center[0])},${Math.round(j.center[1])} · 半径起伏 ±${(m.deform_px || 0).toFixed(1)}px · 间隙 ${$('clear').value}px`;
+
+  const s3 = $('m3').parentElement;
+  s3.className = 'stat ' + (Math.abs(m.delta) <= 2 ? 'good' : 'warn');
+
+  $('aWhite').href = j.urls.white;
+  $('aJpg').href   = j.urls.white_jpg;
+  $('aAlpha').href = j.urls.transparent;
+
+  const di = $('dropinfo');
+  const warnBox = $('warnmsg');
+  if(j.warn){
+    warnBox.className='drop-list';
+    warnBox.innerHTML = '<b>请注意</b> ' + j.warn;
+    warnBox.style.display='block';
+  } else { warnBox.style.display='none'; }
+
+  if(j.note){
+    di.className='note';
+    di.innerHTML = '<b>提示</b> ' + j.note;
+    di.style.display='block';
+  } else if(j.edge === 'drop' && j.dropped && j.dropped.length){
+    di.className='drop-list';
+    di.innerHTML = `<b>${j.dropped.length} 个边缘细胞被整块剔除</b>（它们压在切口上，删掉才不会留半个）：
+      ${j.dropped.map(d=>`(${d[0]}, ${d[1]})`).join('、')} —— 计数时需要手动 +${j.dropped.length}。
+      不想丢就切到「保留」。`;
+    di.style.display='block';
+  } else if(j.clipped){
+    di.className='note';
+    di.innerHTML = `<b>${j.clipped} 个细胞被切口切到</b>，已按「保留」处理——它们仍在图里，只是外侧被裁掉一点。
+      想让边缘只有完整细胞，可以切到「整块剔除」，但那会真的少掉这些细胞。`;
+    di.style.display='block';
+  } else { di.style.display='none'; }
+
+  if(j.urls.zoom){ $('imgZoom').src = j.urls.zoom; $('zoombar').style.display='block'; }
+  else $('zoombar').style.display='none';
+
+  setRatio(0.5);
+}
+
+function setRatio(v){
+  ratio = Math.min(1, Math.max(0, v));
+  $('stage').style.setProperty('--r', ratio.toFixed(4));
+}
+
+const stage = $('stage');
+stage.addEventListener('pointerdown', e=>{
+  if($('handle').style.display === 'none') return;
+  dragging = true; stage.setPointerCapture(e.pointerId); move(e);
+});
+stage.addEventListener('pointermove', e=>{ if(dragging) move(e); });
+stage.addEventListener('pointerup', ()=>{ dragging=false; });
+function move(e){
+  const r = stage.getBoundingClientRect();
+  setRatio((e.clientX - r.left) / r.width);
+}
+
+$('drop').onclick = ()=> $('file').click();
+$('file').onchange = e => { if(e.target.files[0]) upload(e.target.files[0]); };
+['dragenter','dragover'].forEach(t=>$('drop').addEventListener(t, e=>{e.preventDefault();$('drop').classList.add('on');}));
+['dragleave','drop'].forEach(t=>$('drop').addEventListener(t, e=>{e.preventDefault();$('drop').classList.remove('on');}));
+$('drop').addEventListener('drop', e=>{ const f=e.dataTransfer.files[0]; if(f) upload(f); });
+
+function upload(file){
+  lastRun = {kind:'file', file};
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('clear', $('clear').value);
+  fd.append('edge', edgeMode);
+  send('/api/process', {method:'POST', body:fd});
+}
+
+function runSample(){
+  lastRun = {kind:'sample'};
+  send('/api/sample', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({clear: parseFloat($('clear').value), edge: edgeMode})
+  });
+}
+
+// 参数变了就重跑「当前这张图」——不能退回示例图
+function rerun(){
+  if(!lastRun) return;
+  if(lastRun.kind === 'sample') runSample();
+  else upload(lastRun.file);
+}
+
+$('sample').onclick = runSample;
+
+$('reset').onclick = ()=>{
+  lastRun = null;
+  $('empty').style.display='block';
+  ['imgBefore','imgAfter','handle','badgeL','badgeR','stats','dl','zoombar','dropinfo','err','warnmsg'].forEach(id=>$(id).style.display='none');
+  $('status').textContent='等待输入';
+};
+
+$('clear').oninput = e => { $('cv').textContent = e.target.value + ' px'; };
+$('clear').onchange = e => { $('cv').textContent = e.target.value + ' px'; rerun(); };
+
+document.querySelectorAll('#edge button').forEach(b=>{
+  b.onclick = ()=>{
+    if(b.classList.contains('on')) return;
+    document.querySelectorAll('#edge button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    edgeMode = b.dataset.v;
+    $('ev').textContent = edgeMode === 'keep' ? '保留' : '剔除';
+    rerun();
+  };
+});
+</script>
+</body>
+</html>
